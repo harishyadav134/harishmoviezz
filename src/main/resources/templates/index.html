@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Movie Recommender • TMDb + OMDb</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.9), rgba(20, 30, 60, 0.8)), url('data:image/jpeg;base64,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') no-repeat center center;
+            background-size: cover;
+            color: #ffffff;
+            line-height: 1.5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+           
+            
+        }
+
+        /* Fallback for background image */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://via.placeholder.com/1920x1080?text=Fallback+Movie+Poster') no-repeat center center;
+            background-size: cover;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        /* Show fallback if primary image fails */
+        body.bg-fallback::before {
+            opacity: 1;
+        }
+
+        @keyframes moveBackground {
+            0% { background-position: 0% 0%; }
+            50% { background-position: 100% 100%; }
+            100% { background-position: 0% 0%; }
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.95), transparent);
+            padding: 1.5rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: background-color 0.3s ease;
+        }
+
+        header:hover {
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 1), transparent);
+        }
+
+        .wrap {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .brand .logo {
+            font-size: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        .brand .title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #ffd700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: color 0.3s ease;
+        }
+
+        .brand .title:hover {
+            color: #ffeb3b;
+        }
+
+        /* Search Form */
+        .searchbar {
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            padding: 0.5rem;
+            backdrop-filter: blur(5px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .searchbar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        #searchInput {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: none;
+            background: transparent;
+            color: #fff;
+            font-size: 1rem;
+            outline: none;
+            transition: background 0.3s ease;
+        }
+
+        #searchInput:focus {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .searchbar button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+            color: #fff;
+            font-weight: 600;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: transform 0.2s ease, background 0.3s ease;
+        }
+
+        .searchbar button:hover {
+            transform: scale(1.05);
+            background: linear-gradient(45deg, #ff8e53, #ff6b6b);
+        }
+
+        /* Main Content */
+        main {
+            flex: 1;
+            padding: 2rem 0;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .panel:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .section-title h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #ffd700;
+        }
+
+        .badge {
+            background: #ff6b6b;
+            padding: 0.3rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+        }
+
+        .badge:hover {
+            background: #ff8e53;
+        }
+
+        /* Movie Details */
+        .details {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .poster {
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+            width: 200px;
+            height: 300px;
+            background: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease;
+        }
+
+        .poster:hover {
+            transform: scale(1.05);
+        }
+
+        #posterImg {
+            object-fit: cover;
+            width: 100%;
+            height: 100%;
+            transition: opacity 0.3s ease;
+        }
+
+        .poster span {
+            color: #9ca3af;
+            font-size: 0.9rem;
+        }
+
+        .kv {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .kv .label {
+            font-weight: 600;
+            color: #ffd700;
+            margin-right: 0.5rem;
+        }
+
+        #overview {
+            color: #e5e7eb;
+            font-size: 0.95rem;
+            max-width: 600px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        #links a {
+            color: #60a5fa;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        #links a:hover {
+            color: #93c5fd;
+        }
+
+        /* Recommendations */
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .results > div {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .results > div:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .results img {
+            max-width: 100%;
+            border-radius: 6px;
+            transition: opacity 0.3s ease;
+        }
+
+        .results img:hover {
+            opacity: 0.9;
+        }
+
+        .empty {
+            text-align: center;
+            color: #9ca3af;
+            font-size: 1rem;
+            padding: 2rem;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        /* Loader */
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ff6b6b;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .details {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .poster {
+                width: 150px;
+                height: 225px;
+            }
+
+            .searchbar {
+                flex-direction: column;
+                border-radius: 12px;
+            }
+
+            .searchbar button {
+                width: 100%;
+                border-radius: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .brand .title {
+                font-size: 1.2rem;
+            }
+
+            .section-title h2 {
+                font-size: 1.2rem;
+            }
+
+            .kv {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="wrap">
+            <div class="brand">
+                <div class="logo">🎬</div>
+                <div class="title">Movie Recommender</div>
+            </div>
+            <form id="searchForm" class="searchbar" autocomplete="off" th:action="@{/search}" method="get">
+                <input id="searchInput" name="query" placeholder="Search a movie (e.g., Baahubali, Inception, RRR, KGF)…" required />
+                <button type="submit">Find Recommendations</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="wrap">
+        <section class="panel" id="movieDetails">
+            <div class="section-title">
+                <h2>Movie Details</h2>
+                <span id="selYear" class="badge" style="display:none"></span>
+            </div>
+            <div id="details" class="details">
+                <div class="poster" id="posterHolder">
+                    <img id="posterImg" src="" alt="Movie Poster" style="max-width: 100%; display: none;" 
+                         data-placeholder="https://via.placeholder.com/200x300?text=No+Image" />
+                    <span style="display: block;">No image</span>
+                </div>
+                <div>
+                    <h1 id="title" style="margin:0 0 6px 0; font-size:1.3rem"></h1>
+                    <div id="tagline" style="color:#9ca3af; font-size:.95rem; margin-bottom:8px"></div>
+                    <div class="kv">
+                        <div><span class="label">Director</span><span id="director">—</span></div>
+                        <div><span class="label">Genres</span><span id="genres">—</span></div>
+                        <div><span class="label">Runtime</span><span id="runtime">—</span></div>
+                        <div><span class="label">Rating</span><span id="rating">—</span></div>
+                        <div><span class="label">Release</span><span id="release">—</span></div>
+                        <div><span class="label">Language</span><span id="language">—</span></div>
+                    </div>
+                    <p id="overview" style="margin-top:10px; line-height:1.6"></p>
+                    <div id="links" style="margin-top:8px; display:flex; gap:10px; flex-wrap:wrap"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel" id="recommendationsSection">
+            <div class="section-title">
+                <h2>Recommended Movies</h2>
+                <span id="recCount" class="badge" style="display:none"></span>
+            </div>
+            <div id="recommendations" class="results"></div>
+            <div id="recEmpty" class="empty">Search a movie to see recommendations.</div>
+        </section>
+    </main>
+
+    <script>
+        const TMDB_IMG = 'https://image.tmdb.org/t/p/w500';
+        const PLACEHOLDER_IMG = 'https://via.placeholder.com/200x300?text=No+Image';
+        const BACKGROUND_IMG = 'https://i.ytimg.com/vi/CVbDA5rlnzs/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLCZ1rPv71flXSisf3vA07DFS2lGkg';
+        const FALLBACK_BG_IMG = 'https://via.placeholder.com/1920x1080?text=Fallback+Movie+Poster';
+
+        // Check if background image loads
+        const bgImage = new Image();
+        bgImage.src = BACKGROUND_IMG;
+        bgImage.onload = () => console.log('Background image loaded successfully:', BACKGROUND_IMG);
+        bgImage.onerror = () => {
+            console.error('Background image failed to load:', BACKGROUND_IMG);
+            document.body.classList.add('bg-fallback');
+        };
+
+        const els = {
+            form: document.getElementById('searchForm'),
+            input: document.getElementById('searchInput'),
+            recWrap: document.getElementById('recommendations'),
+            recEmpty: document.getElementById('recEmpty'),
+            recCount: document.getElementById('recCount'),
+            details: document.getElementById('details'),
+            poster: document.getElementById('posterHolder'),
+            title: document.getElementById('title'),
+            tagline: document.getElementById('tagline'),
+            director: document.getElementById('director'),
+            genres: document.getElementById('genres'),
+            runtime: document.getElementById('runtime'),
+            rating: document.getElementById('rating'),
+            release: document.getElementById('release'),
+            language: document.getElementById('language'),
+            overview: document.getElementById('overview'),
+            links: document.getElementById('links'),
+            selYear: document.getElementById('selYear'),
+        };
+
+        function handleImageError(imgElement) {
+            console.error('Poster image failed to load:', imgElement.src);
+            imgElement.src = imgElement.dataset.placeholder || PLACEHOLDER_IMG;
+            imgElement.style.display = 'block';
+            const noPoster = imgElement.parentElement.querySelector('span');
+            if (noPoster) noPoster.style.display = 'none';
+            imgElement.onerror = null;
+        }
+
+        function initializeBackgroundDots() {
+            const dotContainer = document.createElement('div');
+            dotContainer.id = 'dotContainer';
+            document.body.appendChild(dotContainer);
+
+            for (let i = 0; i < 50; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                const startX = Math.random() * 100;
+                const startY = Math.random() * 100;
+                dot.style.left = `${startX}vw`;
+                dot.style.top = `${startY}vh`;
+                const duration = 15 + Math.random() * 15;
+                dot.style.animationDuration = `${duration}s`;
+                const angle = Math.random() * 2 * Math.PI;
+                const distanceX = (Math.cos(angle) * (50 + Math.random() * 50)) * (Math.random() < 0.5 ? -1 : 1);
+                const distanceY = (Math.sin(angle) * (50 + Math.random() * 50)) * (Math.random() < 0.5 ? -1 : 1);
+                dot.style.transform = `translate(${distanceX}vw, ${distanceY}vh)`;
+                dotContainer.appendChild(dot);
+            }
+        }
+
+        window.addEventListener('load', initializeBackgroundDots);
+
+        function setLoading(node, isLoading) {
+            if (isLoading) {
+                node.innerHTML = '<span class="loader"></span>';
+                const noPoster = node.querySelector('span');
+                if (noPoster) noPoster.style.display = 'none';
+            } else {
+                node.innerHTML = `<img id="posterImg" src="" alt="Movie Poster" style="max-width: 100%; display: none;" data-placeholder="${PLACEHOLDER_IMG}" />` +
+                    '<span style="display: block;">No image</span>';
+                const img = node.querySelector('#posterImg');
+                img.addEventListener('error', () => handleImageError(img));
+            }
+        }
+
+        function fetchJson(url) {
+            return fetch(url, { headers: { 'Accept': 'application/json' } })
+                .then(r => {
+                    if (!r.ok) throw new Error(`API error ${r.status}: ${r.statusText}`);
+                    return r.json();
+                })
+                .catch(err => {
+                    console.error('Fetch error:', err);
+                    throw err;
+                });
+        }
+
+        function renderRecommendations(list) {
+            els.recWrap.innerHTML = '';
+            els.recCount.style.display = list.length > 0 ? 'inline-block' : 'none';
+            els.recCount.textContent = `${list.length}`;
+
+            if (!list.length) {
+                els.recEmpty.textContent = 'No recommendations found for this title.';
+                els.recEmpty.style.display = 'block';
+                return;
+            }
+            els.recEmpty.style.display = 'none';
+
+            const frag = document.createDocumentFragment();
+            list.forEach(item => {
+                const card = document.createElement('article');
+                card.className = 'card';
+                card.title = item.title || 'Untitled';
+                const posterSrc = item.posterPath ? `${TMDB_IMG}${item.posterPath}` : PLACEHOLDER_IMG;
+                card.innerHTML = `
+                    <img alt="${item.title || 'Movie Poster'}" src="${posterSrc}" 
+                         data-placeholder="${PLACEHOLDER_IMG}" />
+                    <div class="meta">
+                        <div>
+                            <h3>${item.title || 'Untitled'}</h3>
+                            <div class="badge">${(item.releaseDate || '').slice(0, 4) || '----'}</div>
+                        </div>
+                    </div>`;
+                const img = card.querySelector('img');
+                img.addEventListener('error', () => handleImageError(img));
+                card.addEventListener('click', () => showMovieDetails(item.id));
+                frag.appendChild(card);
+            });
+            els.recWrap.appendChild(frag);
+        }
+
+        function fill(node, value) {
+            node.textContent = value || '—';
+        }
+
+        function humanRuntime(mins) {
+            if (!mins || isNaN(mins)) return '—';
+            const h = Math.floor(mins / 60), m = mins % 60;
+            return `${h ? h + 'h ' : ''}${m ? m + 'm' : ''}`.trim();
+        }
+
+        function link(href, label) {
+            const a = document.createElement('a');
+            a.href = href || '#';
+            a.textContent = label || 'Link';
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.className = 'link';
+            return a;
+        }
+
+        function renderDetails(details) {
+            setLoading(els.poster, false);
+            const posterImg = document.getElementById('posterImg');
+            const noPoster = els.poster.querySelector('span');
+            console.log('Poster Path:', details.posterPath);
+            if (details.posterPath) {
+                posterImg.src = `${TMDB_IMG}${details.posterPath}`;
+                posterImg.style.display = 'block';
+                if (noPoster) noPoster.style.display = 'none';
+            } else {
+                posterImg.src = PLACEHOLDER_IMG;
+                posterImg.style.display = 'block';
+                if (noPoster) noPoster.style.display = 'none';
+            }
+
+            fill(els.title, details.title);
+            fill(els.tagline, details.tagline);
+            fill(els.director, details.director);
+            fill(els.genres, (details.genres || []).join(', ') || '—');
+            fill(els.runtime, humanRuntime(details.runtime));
+            fill(els.rating, details.voteAverage ? `${details.voteAverage.toFixed(1)} / 10` : (details.omdbImdbRating || '—'));
+            fill(els.release, details.releaseDate || '—');
+            fill(els.language, (details.originalLanguage || '').toUpperCase());
+            fill(els.overview, details.omdbPlot && details.omdbPlot !== 'N/A' ? details.omdbPlot : details.overview);
+            els.selYear.style.display = details.releaseDate ? 'inline-block' : 'none';
+            els.selYear.textContent = (details.releaseDate || '').slice(0, 4);
+
+            els.links.innerHTML = '';
+            if (details.homepage) els.links.appendChild(link(details.homepage, 'Official Site'));
+            if (details.imdbId) els.links.appendChild(link(`https://www.imdb.com/title/${details.imdbId}/`, 'IMDb'));
+            els.links.appendChild(link(`https://www.themoviedb.org/movie/${details.id}`, 'TMDb'));
+        }
+
+        async function showMovieDetails(movieId) {
+            setLoading(els.poster, true);
+            fill(els.title, 'Loading…');
+            els.tagline.textContent = '';
+            els.overview.textContent = '';
+            try {
+                const details = await fetchJson(`/api/details/${movieId}`);
+                console.log('Movie Details:', details);
+                if (!details) throw new Error('No details found');
+                renderDetails(details);
+            } catch (e) {
+                console.error('Error in showMovieDetails:', e);
+                fill(els.title, 'Failed to load details');
+                setLoading(els.poster, false);
+            }
+        }
+
+        async function handleSearch(query) {
+            setLoading(els.poster, true);
+            fill(els.title, 'Loading…');
+            els.recEmpty.style.display = 'block';
+            els.recEmpty.innerHTML = '<span class="loader"></span> Fetching…';
+            els.recWrap.innerHTML = '';
+            els.recCount.style.display = 'none';
+
+            try {
+                const found = await fetchJson(`/api/search?query=${encodeURIComponent(query)}`);
+                console.log('Search Result:', found);
+                if (!found || !found.id) {
+                    els.recEmpty.textContent = 'No movie found. Try another title.';
+                    fill(els.title, 'No movie selected');
+                    setLoading(els.poster, false);
+                    return;
+                }
+                await showMovieDetails(found.id);
+                const recs = await fetchJson(`/api/recommendations/${found.id}`);
+                console.log('Recommendations:', recs);
+                renderRecommendations(recs);
+            } catch (err) {
+                console.error('Error in handleSearch:', err);
+                els.recEmpty.textContent = 'Something went wrong. Check your internet or try again.';
+                fill(els.title, 'No movie selected');
+                setLoading(els.poster, false);
+            }
+        }
+
+        els.form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const q = els.input.value.trim();
+            if (!q) return;
+            handleSearch(q);
+        });
+
+        let t;
+        els.input.addEventListener('input', () => {
+            clearTimeout(t);
+            const q = els.input.value.trim();
+            if (q.length < 3) return;
+            t = setTimeout(() => handleSearch(q), 400);
+        });
+    </script>
+</body>
+</html>
